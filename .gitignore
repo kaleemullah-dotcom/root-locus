@@ -8,3 +8,6 @@ playwright-report
 *.log
 screenshots
 .vercel
+
+# reference material (not part of the app; copyrighted)
+*.pdf
