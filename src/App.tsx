@@ -17,7 +17,8 @@ import { LegendPanel } from './components/LegendPanel';
 import { KControl, kRange, type SimStatus } from './components/KControl';
 const TeachMode = lazy(() => import('./components/TeachMode').then((m) => ({ default: m.TeachMode })));
 import { Tex } from './components/Tex';
-import { Logo, SiteFooter } from './components/SiteFooter';
+import { SiteFooter } from './components/SiteFooter';
+import { SiteHeader } from './components/SiteHeader';
 import { PdfDocument } from './components/PdfDocument';
 import { useIdleReady, useMediaQuery, useNearViewport } from './lib/hooks';
 
@@ -189,17 +190,7 @@ export default function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
         Skip to solution
       </a>
-      <header className="relative border-b-[3px] border-[#1b7a43] bg-[#0f2347] text-white shadow-[0_4px_18px_rgba(10,23,48,0.35)]">
-        <div className="mx-auto flex max-w-[1880px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-6">
-          <Logo size={46} id="rl-head" />
-          <div className="min-w-0">
-            <h1 className="text-[22px] font-bold leading-tight tracking-tight sm:text-[24px]">Root Locus Studio</h1>
-            <p className="mt-0.5 text-[13px] text-slate-300">
-              Developed by <span className="font-semibold text-white">Kaleem Ullah</span>
-              <span className="ml-1.5 rounded border border-white/20 px-1.5 py-px text-[11.5px] font-medium text-slate-200">CE-45 A</span>
-            </p>
-          </div>
-          <div className="no-print ml-auto flex flex-wrap gap-2">
+      <SiteHeader active="root-locus">
             <button type="button" onClick={copyLink} className="rounded-lg border border-white/25 px-3.5 py-2 text-sm font-medium text-slate-100 transition-colors hover:border-white/50 hover:bg-white/10">
               Copy link
             </button>
@@ -209,9 +200,7 @@ export default function App() {
             <button type="button" onClick={() => window.print()} className="rounded-lg border border-white/25 px-3.5 py-2 text-sm font-medium text-slate-100 transition-colors hover:border-white/50 hover:bg-white/10">
               Print
             </button>
-          </div>
-        </div>
-      </header>
+      </SiteHeader>
 
       <div className="mx-auto grid max-w-[1880px] grid-cols-[minmax(0,1fr)] gap-4 px-3 py-4 sm:px-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
         <aside className="no-print rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:sticky lg:top-4" aria-label="Input">

@@ -155,6 +155,41 @@ try {
     await m.waitForSelector('text=Calculations');
     await m.close();
   });
+  await check('Routh-Hurwitz: nav link opens /routh and solves the default example', async () => {
+    await page.goto(base);
+    await page.waitForSelector('table.rl');
+    await page.getByRole('link', { name: 'Routh-Hurwitz' }).click();
+    await page.waitForSelector('table.routh-rh');
+    assert(page.url().endsWith('/routh'), page.url());
+    const v = await page.getByRole('status').filter({ hasText: /Stable|Unstable/ }).first().innerText();
+    assert(/Unstable/.test(v), v);
+  });
+  await check('Routh-Hurwitz: step mode draws arrows for b1', async () => {
+    await page.getByRole('radio', { name: 'Step-by-Step' }).click();
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next Step →' }).click();
+    await page.waitForSelector('path.rh-arrow', { state: 'attached' });
+    const n = await page.locator('path.rh-arrow').count();
+    assert(n >= 3, `arrows: ${n}`);
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('radio', { name: 'Full Solution' }).click();
+  });
+  await check('Routh-Hurwitz: first-column zero offers ε and factor methods', async () => {
+    await page.fill('#rh-eq', 's^4 + s^3 + 2s^2 + 2s + 3');
+    await page.press('#rh-eq', 'Enter');
+    await page.getByRole('heading', { name: /Zero in the first column/ }).waitFor();
+    await page.getByRole('button', { name: /Multiply by \(s \+ 1\)/ }).first().click();
+    await page.waitForFunction(() => document.body.textContent?.includes('Multiply by (s + 1) and rebuild') || document.body.textContent?.includes('(s + 1)'));
+    const rhp = await page.locator('dt:text("RHP roots") + dd').innerText();
+    assert(rhp.trim() === '2', `RHP ${rhp}`);
+  });
+  await check('Routh-Hurwitz: row of zeros gives ω = 4.4721 and links to Root Locus', async () => {
+    await page.fill('#rh-eq', 's^3 + 9s^2 + 20s + 180');
+    await page.press('#rh-eq', 'Enter');
+    await page.waitForSelector('text=This matches the jω crossing');
+    await page.getByRole('button', { name: /Open in Root Locus/ }).click();
+    await page.waitForFunction(() => document.querySelector('table.rl')?.textContent?.includes('180'));
+    assert(!page.url().includes('/routh'), page.url());
+  });
   await check('no console errors', async () => {
     assert(errors.length === 0, errors.join(' | '));
   });

@@ -77,3 +77,21 @@ table.sum tbody tr:nth-child(even) { background: var(--alt); }
   .rule-table { display: block !important; }
 }
 .print-only { display: none; }
+
+/* ---------------- Routh-Hurwitz array */
+table.routh-rh { border-collapse: separate; border-spacing: 0; font-size: 15px; }
+table.routh-rh th, table.routh-rh td { padding: 9px 22px 9px 14px; white-space: nowrap; text-align: left; }
+table.routh-rh thead th { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #475569; border-bottom: 1.5px solid #94a3b8; }
+table.routh-rh thead th.first { color: #1b7a43; }
+table.routh-rh tbody th { border-right: 2.5px solid #c92a2a; font-weight: 600; padding-right: 14px; }
+table.routh-rh tbody th .tag { margin-left: 6px; border-radius: 4px; background: #fff4e6; color: #9a3412; padding: 1px 5px; font-size: 10.5px; font-weight: 600; }
+table.routh-rh td.first { background: #ecfdf3; box-shadow: inset 2px 0 0 #1b7a43, inset -2px 0 0 #1b7a43; }
+table.routh-rh tbody tr:first-child td.first { box-shadow: inset 2px 0 0 #1b7a43, inset -2px 0 0 #1b7a43, inset 0 2px 0 #1b7a43; }
+table.routh-rh tbody tr:last-child td.first { box-shadow: inset 2px 0 0 #1b7a43, inset -2px 0 0 #1b7a43, inset 0 -2px 0 #1b7a43; }
+table.routh-rh td.sign { font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+table.routh-rh tr.hi td, table.routh-rh tr.hi th { background: #fff8e6; }
+table.routh-rh td.target { outline: 2.5px solid #1f3b6e; outline-offset: -3px; background: #e7eefb !important; border-radius: 6px; }
+table.routh-rh td.source { outline: 2px dashed #1b7a43; outline-offset: -3px; border-radius: 6px; }
+@keyframes rh-draw { from { stroke-dashoffset: 240; opacity: .2; } to { stroke-dashoffset: 0; opacity: 1; } }
+.rh-arrow { animation: rh-draw .45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .rh-arrow { animation: none; } }

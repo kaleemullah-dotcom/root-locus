@@ -15,6 +15,15 @@ G(s)H(s) = K·N(s)/D(s). It shows the full working in the **7-rule (R1–R7) tab
 - **Interactive:** a log-scale K slider and **Play** button move the closed-loop poles along the locus for the selected range (in *Both*, Play sweeps 0 → +∞ and then 0 → −∞). Speed is adjustable (default *Slow*: 24 s per sweep). The simulation card sits beside the plot, so the plot and the controls fit on one screen. A live readout shows the poles, ζ, ωₙ, a stable/marginal/unstable badge and a step-response chart. Clicking a rule highlights it on the plot. **Step-by-step (Teach) mode** reveals one rule at a time while the plot builds up.
 - **Export & share:** A4-landscape **PDF** (table, Routh, vector plot + legend), a print stylesheet, and a shareable URL (`#tf=K/(s(s+4)(s+5))`).
 
+## Routh-Hurwitz module (`/routh`)
+A second page, reached from the **Root Locus | Routh-Hurwitz** switch in the header, tests any characteristic equation for stability (Stefani, Shahian, Savant & Hostetter, *Design of Feedback Control Systems*, 4th ed., §2.5).
+- **Input:** coefficients (`[1, 6, 11, 6, 0]`, `1 6 11 6 0`) or an expression (`s^3 + s^2 + 2s + 8`), plus a list of textbook examples.
+- **Full Solution / Step-by-Step:** the Routh array with the first column highlighted and its sign changes marked. Step mode computes one entry per click (or ← →), shows the formula (e.g. b₁ = (a₁a₂ − a₀a₃)/a₁) with the numbers substituted and a remark, and draws SVG arrows from the source cells to the target.
+- **Special cases:** coefficient test (§2.5.1); a first-column zero with a choice of ε-method or multiplication by (s + a) (§2.5.4); a row of zeros with the auxiliary equation and dA/ds (§2.5.5); roots at the origin removed as a factor sᵏ (§2.5.6); repeated jω roots (§2.5.7).
+- **Output:** a Stable / Marginally Stable / Unstable verdict, the number of RHP roots, the auxiliary-equation roots and the jω-crossing frequency, cross-checked against a numerical root count.
+- **Cross-link:** when the constant term is a gain K at which the Root Locus page crosses the jω axis (e.g. s³ + 9s² + 20s + 180 at K = 180, ω ≈ 4.472 rad/s), a callout opens that problem on the Root Locus page.
+- **Code:** the engine is `src/engine/routhHurwitz.ts` (exact rational arithmetic, symbolic ε) with tests in `src/engine/__tests__/routhHurwitz.test.ts`; the page is `src/routh/RouthPage.tsx`; navigation lives in `src/components/SiteHeader.tsx` and `src/lib/router.ts`. `vercel.json` rewrites `/routh` to the app.
+
 ## The method (R1–R7)
 | Rule | Name | Formula |
 |---|---|---|
