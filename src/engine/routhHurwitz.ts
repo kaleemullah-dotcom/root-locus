@@ -455,14 +455,15 @@ export function routhHurwitz(coeffsIn: Q[], opts: RouthOptions = {}): RouthResul
       ? `${missing ? 'Some coefficients are missing (zero)' : ''}${missing && mixed ? ' and ' : ''}${mixed ? 'the coefficients do not all have the same sign' : ''}: ` +
         'not every root is in the left half-plane. The Routh array tells how many are in the right half-plane or on the jω axis.'
       : 'All coefficients are present and have the same sign: the necessary condition holds (it is not sufficient for order ≥ 3).';
+  const coefText = coefMsg.charAt(0).toUpperCase() + coefMsg.slice(1);
   steps.push({
     kind: 'coefficient-test',
     title: 'Coefficient test',
-    remark: coefMsg,
+    remark: coefText,
     formulaTex: `${polyTexHigh(input)} = 0`,
     cite: '§2.5.1',
   });
-  if (missing || mixed) special.push({ kind: 'coefficient-test', message: coefMsg, cite: '§2.5.1' });
+  if (missing || mixed) special.push({ kind: 'coefficient-test', message: coefText, cite: '§2.5.1' });
 
   // §2.5.6 remove a divisor s^k (roots at the origin)
   let k = 0;

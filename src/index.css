@@ -79,19 +79,24 @@ table.sum tbody tr:nth-child(even) { background: var(--alt); }
 .print-only { display: none; }
 
 /* ---------------- Routh-Hurwitz array */
-table.routh-rh { border-collapse: separate; border-spacing: 0; font-size: 15px; }
-table.routh-rh th, table.routh-rh td { padding: 9px 22px 9px 14px; white-space: nowrap; text-align: left; }
-table.routh-rh thead th { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #475569; border-bottom: 1.5px solid #94a3b8; }
+table.routh-rh { border-collapse: separate; border-spacing: 0; font-size: 16px; }
+table.routh-rh th, table.routh-rh td { padding: 13px 30px; white-space: nowrap; text-align: center; }
+table.routh-rh thead th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: #64748b; padding-top: 8px; padding-bottom: 10px; border-bottom: 1px solid #cbd5e1; }
 table.routh-rh thead th.first { color: #1b7a43; }
-table.routh-rh tbody th { border-right: 2.5px solid #c92a2a; font-weight: 600; padding-right: 14px; }
-table.routh-rh tbody th .tag { margin-left: 6px; border-radius: 4px; background: #fff4e6; color: #9a3412; padding: 1px 5px; font-size: 10.5px; font-weight: 600; }
-table.routh-rh td.first { background: #ecfdf3; box-shadow: inset 2px 0 0 #1b7a43, inset -2px 0 0 #1b7a43; }
-table.routh-rh tbody tr:first-child td.first { box-shadow: inset 2px 0 0 #1b7a43, inset -2px 0 0 #1b7a43, inset 0 2px 0 #1b7a43; }
-table.routh-rh tbody tr:last-child td.first { box-shadow: inset 2px 0 0 #1b7a43, inset -2px 0 0 #1b7a43, inset 0 -2px 0 #1b7a43; }
-table.routh-rh td.sign { font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+table.routh-rh thead th.rowh { text-align: left; padding-left: 10px; }
+table.routh-rh tbody th { text-align: left; padding: 10px 18px 10px 8px; border-right: 2.5px solid #c92a2a; }
+table.routh-rh tbody th .pw { display: inline-grid; place-items: center; min-width: 40px; height: 30px; border-radius: 8px; background: #eef2f9; color: #1f3b6e; }
+table.routh-rh tbody th .tag { margin-left: 6px; border-radius: 4px; background: #fff4e6; color: #9a3412; padding: 1px 5px; font-size: 10.5px; font-weight: 600; vertical-align: middle; }
+table.routh-rh tbody tr + tr td, table.routh-rh tbody tr + tr th { border-top: 1px solid #eef1f5; }
+table.routh-rh td.first { background: linear-gradient(180deg, #effaf3, #e6f6ec); box-shadow: inset 2px 0 0 #1b7a43, inset -2px 0 0 #1b7a43; font-weight: 500; }
+table.routh-rh tbody tr:first-child td.first { box-shadow: inset 2px 0 0 #1b7a43, inset -2px 0 0 #1b7a43, inset 0 2px 0 #1b7a43; border-radius: 10px 10px 0 0; }
+table.routh-rh tbody tr:last-child td.first { box-shadow: inset 2px 0 0 #1b7a43, inset -2px 0 0 #1b7a43, inset 0 -2px 0 #1b7a43; border-radius: 0 0 10px 10px; }
+table.routh-rh td.sign { text-align: left; padding-left: 18px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+table.routh-rh th.signh { text-align: left; padding-left: 18px; }
 table.routh-rh tr.hi td, table.routh-rh tr.hi th { background: #fff8e6; }
-table.routh-rh td.target { outline: 2.5px solid #1f3b6e; outline-offset: -3px; background: #e7eefb !important; border-radius: 6px; }
-table.routh-rh td.source { outline: 2px dashed #1b7a43; outline-offset: -3px; border-radius: 6px; }
-@keyframes rh-draw { from { stroke-dashoffset: 240; opacity: .2; } to { stroke-dashoffset: 0; opacity: 1; } }
-.rh-arrow { animation: rh-draw .45s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .rh-arrow { animation: none; } }
+table.routh-rh td.target { background: #e8effc !important; }
+@keyframes rh-draw { from { stroke-dasharray: 400; stroke-dashoffset: 400; } to { stroke-dasharray: 400; stroke-dashoffset: 0; } }
+@keyframes rh-fade { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.rh-arrow { animation: rh-draw .55s ease-out both; }
+.rh-src, .rh-ring { animation: rh-fade .3s ease-out both; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .rh-arrow, .rh-src, .rh-ring { animation: none; } }

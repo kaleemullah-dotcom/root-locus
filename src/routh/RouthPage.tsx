@@ -11,6 +11,7 @@ import { fnum } from '../engine/latex';
 import { Q } from '../engine/rational';
 import { solveTF } from '../engine/solve';
 import {
+  cellName,
   cellTex,
   parseCharacteristic,
   polyTexHigh,
@@ -263,32 +264,12 @@ export default function RouthPage() {
         <main className="min-w-0 space-y-4">
           {res && (
             <>
-              <section className={card} aria-labelledby="rh-verdict">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h2 id="rh-verdict" className="text-lg font-semibold">
-                    <Tex tex={`${polyTexHigh(res.input)} = 0`} />
-                  </h2>
-                  <span className={`ml-auto rounded-full border px-3 py-1 text-sm font-bold ${verdictStyle[res.stable]}`} role="status">
-                    {res.stable === 'stable' ? '● Stable' : res.stable === 'marginal' ? '◐ Marginally Stable' : '▲ Unstable'}
-                  </span>
-                </div>
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-[13px] sm:grid-cols-4">
-                  {[
-                    ['RHP roots', String(res.rhpCount)],
-                    ['Sign changes', String(res.signChanges)],
-                    ['Roots on jω axis', String(res.jwCount)],
-                    ['Order tested', String(res.degree)],
-                  ].map(([k, v]) => (
-                    <div key={k} className="rounded-lg bg-slate-50 px-3 py-2">
-                      <dt className="text-slate-600">{k}</dt>
-                      <dd className="num text-lg font-semibold text-navy">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-2 text-[12px] text-slate-600">
-                  Independent check (numerical roots): {res.check.rhp} in the RHP, {res.check.jw} on the jω axis, {res.check.lhp} in the LHP —{' '}
-                  <strong className={res.check.agrees ? 'text-green-800' : 'text-red-700'}>{res.check.agrees ? 'agrees with the Routh test' : 'mismatch'}</strong>.
-                </p>
+              {/* equation only */}
+              <section className={`${card} py-5`} aria-labelledby="rh-eqn">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Characteristic equation</div>
+                <h2 id="rh-eqn" className="mt-1 overflow-x-auto text-[22px]">
+                  <Tex tex={`${polyTexHigh(res.input)} = 0`} />
+                </h2>
               </section>
 
               {res.firstColumnZero && (
@@ -319,8 +300,9 @@ export default function RouthPage() {
                 </section>
               )}
 
+              {/* Routh array (left) + calculation / special cases (right) */}
               <section className={card} aria-labelledby="rh-array">
-                <div className="mb-2 flex flex-wrap items-center gap-2">
+                <div className="mb-3 flex flex-wrap items-baseline gap-2">
                   <h2 id="rh-array" className="text-lg font-semibold">
                     Routh array
                   </h2>
@@ -335,79 +317,85 @@ export default function RouthPage() {
                     </span>
                   )}
                 </div>
-                <RouthTable res={res} mode={mode} step={step} />
-                {mode === 'step' && cur && (
-                  <StepPanel
-                    step={cur}
-                    index={step}
-                    total={total}
-                    onPrev={() => setStep((s) => Math.max(0, s - 1))}
-                    onNext={() => setStep((s) => Math.min(total - 1, s + 1))}
-                    onReset={() => setStep(0)}
-                    choice={
-                      atChoice ? (
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          <button type="button" className="rounded-md bg-navy px-3 py-1.5 text-sm font-semibold text-white" onClick={() => setStep((s) => s + 1)}>
-                            Continue with ε
-                          </button>
-                          <button type="button" className="rounded-md border border-navy px-3 py-1.5 text-sm font-semibold text-navy" onClick={() => setMethod({ factor: Math.max(0.001, Number(factorA) || 1) })}>
-                            Multiply by (s + {Number(factorA) || 1}) instead
-                          </button>
-                        </div>
-                      ) : null
-                    }
-                  />
-                )}
+                <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(340px,440px)] xl:items-start">
+                  <RouthTable res={res} mode={mode} step={step} />
+                  <div className="min-w-0 space-y-3">
+                    {mode === 'step' && cur ? (
+                      <StepPanel
+                        step={cur}
+                        index={step}
+                        total={total}
+                        onPrev={() => setStep((s) => Math.max(0, s - 1))}
+                        onNext={() => setStep((s) => Math.min(total - 1, s + 1))}
+                        onReset={() => setStep(0)}
+                        choice={
+                          atChoice ? (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              <button type="button" className="rounded-md bg-navy px-3 py-1.5 text-sm font-semibold text-white" onClick={() => setStep((s) => s + 1)}>
+                                Continue with ε
+                              </button>
+                              <button type="button" className="rounded-md border border-navy px-3 py-1.5 text-sm font-semibold text-navy" onClick={() => setMethod({ factor: Math.max(0.001, Number(factorA) || 1) })}>
+                                Multiply by (s + {Number(factorA) || 1}) instead
+                              </button>
+                            </div>
+                          ) : null
+                        }
+                      />
+                    ) : (
+                      <>
+                        {res.specialCases.length > 0 ? (
+                          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                            <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-600">Special cases</h3>
+                            <ul className="space-y-2 text-[13px]">
+                              {res.specialCases.map((c, i) => (
+                                <li key={i} className="flex gap-2.5">
+                                  <span className="h-fit shrink-0 rounded bg-navy px-1.5 py-0.5 text-[10.5px] font-semibold text-white">{c.cite}</span>
+                                  <span className="leading-snug">{c.message}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : (
+                          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-[13px] text-slate-600">
+                            No special cases: the array was built directly (§2.5.2).
+                          </div>
+                        )}
+                        {res.auxiliaryEq.length > 0 && (
+                          <div className="rounded-lg border border-violet-200 bg-violet-50/60 p-3 text-[13.5px]">
+                            <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-violet-900">Auxiliary equation · §2.5.5</h3>
+                            {res.auxiliaryEq.map((a, i) => (
+                              <div key={i} className="space-y-1.5">
+                                <div className="overflow-x-auto">
+                                  <Tex tex={`A(s) = ${polyTexHigh(lowHigh(a.A))} = 0`} />
+                                  <span className="ml-1 text-[12px] text-slate-600">(row s{String(a.fromPower).split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]).join('')})</span>
+                                </div>
+                                <div className="overflow-x-auto">
+                                  <Tex tex={`\\dfrac{dA}{ds} = ${polyTexHigh(lowHigh(a.dA))}`} />
+                                </div>
+                                <div className="overflow-x-auto">
+                                  Roots:{' '}
+                                  <Tex
+                                    tex={a.roots
+                                      .filter((z) => z.im >= 0)
+                                      .map((z) => (Math.abs(z.re) < 1e-9 ? (z.im === 0 ? '0' : `\\pm j${fnum(z.im, 4)}`) : z.im === 0 ? `\\pm ${fnum(Math.abs(z.re), 4)}` : `\\pm ${fnum(Math.abs(z.re), 4)} \\pm j${fnum(z.im, 4)}`))
+                                      .filter((x, k, arr) => arr.indexOf(x) === k)
+                                      .join(',\\ ')}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                            {res.jwCrossings.length > 0 && (
+                              <p className="mt-2.5 rounded-md bg-white px-3 py-2 text-[14.5px] font-semibold text-violet-900 shadow-sm">
+                                jω crossing: <Tex tex={`\\omega = ${res.jwCrossings.map((w) => fnum(w, 4)).join(',\\ ')}\\ \\text{rad/s}`} />
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
               </section>
-
-              {res.specialCases.length > 0 && (
-                <section className={card} aria-labelledby="rh-special">
-                  <h2 id="rh-special" className="mb-2 text-lg font-semibold">
-                    Special cases
-                  </h2>
-                  <ul className="space-y-2 text-[13.5px]">
-                    {res.specialCases.map((c, i) => (
-                      <li key={i} className="flex gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-                        <span className="h-fit rounded bg-navy px-1.5 py-0.5 text-[11px] font-semibold text-white">{c.cite}</span>
-                        <span>{c.message}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              {res.auxiliaryEq.length > 0 && (
-                <section className={card} aria-labelledby="rh-aux">
-                  <h2 id="rh-aux" className="mb-2 text-lg font-semibold">
-                    Auxiliary equation &amp; jω-axis crossing <span className="text-sm font-normal text-slate-600">(§2.5.5)</span>
-                  </h2>
-                  {res.auxiliaryEq.map((a, i) => (
-                    <div key={i} className="space-y-1 text-[14px]">
-                      <div>
-                        From row <Tex tex={`s^{${a.fromPower}}`} />: <Tex tex={`A(s) = ${polyTexHigh(lowHigh(a.A))} = 0`} />
-                      </div>
-                      <div>
-                        <Tex tex={`\\dfrac{dA}{ds} = ${polyTexHigh(lowHigh(a.dA))}`} /> replaces the zero row.
-                      </div>
-                      <div>
-                        Roots:{' '}
-                        <Tex
-                          tex={a.roots
-                            .filter((z) => z.im >= 0)
-                            .map((z) => (Math.abs(z.re) < 1e-9 ? (z.im === 0 ? '0' : `\\pm j${fnum(z.im, 4)}`) : z.im === 0 ? `\\pm ${fnum(Math.abs(z.re), 4)}` : `\\pm ${fnum(Math.abs(z.re), 4)} \\pm j${fnum(z.im, 4)}`))
-                            .filter((x, k, arr) => arr.indexOf(x) === k)
-                            .join(',\\ ')}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                  {res.jwCrossings.length > 0 && (
-                    <p className="mt-3 rounded-lg bg-violet-50 p-3 text-[15px] font-semibold text-violet-900">
-                      jω-axis crossing: <Tex tex={`\\omega = ${res.jwCrossings.map((w) => fnum(w, 4)).join(',\\ ')}\\ \\text{rad/s}`} />
-                    </p>
-                  )}
-                </section>
-              )}
 
               {crossLink && (
                 <section className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-[14px]" aria-label="Root Locus cross-link">
@@ -429,6 +417,35 @@ export default function RouthPage() {
                 </section>
               )}
 
+              {/* results, just before the rules summary */}
+              <section className={card} aria-labelledby="rh-verdict">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 id="rh-verdict" className="text-lg font-semibold">
+                    Stability result
+                  </h2>
+                  <span className={`ml-auto rounded-full border px-3 py-1 text-sm font-bold ${verdictStyle[res.stable]}`} role="status">
+                    {res.stable === 'stable' ? '● Stable' : res.stable === 'marginal' ? '◐ Marginally Stable' : '▲ Unstable'}
+                  </span>
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-[13px] sm:grid-cols-4">
+                  {[
+                    ['RHP roots', String(res.rhpCount)],
+                    ['Sign changes', String(res.signChanges)],
+                    ['Roots on jω axis', String(res.jwCount)],
+                    ['Order tested', String(res.degree)],
+                  ].map(([k, v]) => (
+                    <div key={k} className="rounded-lg bg-slate-50 px-3 py-2">
+                      <dt className="text-slate-600">{k}</dt>
+                      <dd className="num text-lg font-semibold text-navy">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-2 text-[12px] text-slate-600">
+                  Independent check (numerical roots): {res.check.rhp} in the RHP, {res.check.jw} on the jω axis, {res.check.lhp} in the LHP —{' '}
+                  <strong className={res.check.agrees ? 'text-green-800' : 'text-red-700'}>{res.check.agrees ? 'agrees with the Routh test' : 'mismatch'}</strong>.
+                </p>
+              </section>
+
               <RulesSummary res={res} />
             </>
           )}
@@ -446,7 +463,7 @@ const lowHigh = (p: readonly Q[]): Q[] => p.slice().reverse();
 
 function RouthTable({ res, mode, step }: { res: RouthResult; mode: Mode; step: number }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [arrows, setArrows] = useState<Array<{ d: string; pivot: boolean }>>([]);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
   const width = Math.max(...res.array.map((r) => r.cells.length));
   const steps = res.steps;
   const cur = mode === 'step' ? steps[Math.min(step, steps.length - 1)] : null;
@@ -478,30 +495,30 @@ function RouthTable({ res, mode, step }: { res: RouthResult; mode: Mode; step: n
     return cellTex(row.cells[c]);
   };
 
+  // ---- rings around the source cells, a highlighted ring on the target, curved arrows between them
   const recompute = useCallback(() => {
     const wrap = wrapRef.current;
-    if (!wrap || !cur?.target || !cur.sources?.length) {
-      setArrows([]);
+    if (!wrap || !cur?.target) {
+      setOverlay(null);
       return;
     }
     const box = wrap.getBoundingClientRect();
-    const center = (r: number, c: number): { x: number; y: number } | null => {
+    const rectOf = (r: number, c: number): Rect | null => {
       const el = wrap.querySelector<HTMLElement>(`[data-cell="${r}-${c}"]`);
       if (!el) return null;
       const b = el.getBoundingClientRect();
-      return { x: b.left - box.left + b.width / 2, y: b.top - box.top + b.height / 2 };
+      return { x: b.left - box.left, y: b.top - box.top, w: b.width, h: b.height };
     };
-    const t = center(cur.target.row, cur.target.col);
-    if (!t) return setArrows([]);
-    const out: Array<{ d: string; pivot: boolean }> = [];
-    cur.sources.forEach((s) => {
-      const p = center(s.row, s.col);
-      if (!p) return;
-      const mx = (p.x + t.x) / 2 + (s.col === 0 ? -26 : 26);
-      const my = (p.y + t.y) / 2;
-      out.push({ d: `M${p.x} ${p.y + 9}Q${mx} ${my} ${t.x + (s.col === 0 ? -10 : 10)} ${t.y - 10}`, pivot: s.col === 0 });
+    const t = rectOf(cur.target.row, cur.target.col);
+    if (!t) return setOverlay(null);
+    const sources: Overlay['sources'] = [];
+    (cur.sources ?? []).forEach((s) => {
+      const r = rectOf(s.row, s.col);
+      if (!r) return;
+      if (sources.some((o) => o.r.x === r.x && o.r.y === r.y)) return;
+      sources.push({ r, pivot: s.col === 0, name: plainName(cellName(s.row, s.col)) });
     });
-    setArrows(out);
+    setOverlay({ w: box.width, h: box.height, target: t, sources });
   }, [cur]);
   useLayoutEffect(() => {
     recompute();
@@ -513,16 +530,16 @@ function RouthTable({ res, mode, step }: { res: RouthResult; mode: Mode; step: n
   }, [recompute]);
 
   const isTarget = (r: number, c: number): boolean => !!cur?.target && cur.target.row === r && cur.target.col === c;
-  const isSource = (r: number, c: number): boolean => !!cur?.sources?.some((s) => s.row === r && s.col === c);
-  const rowHi = (r: number): boolean => !!cur?.rows?.includes(r);
+  const rowHi = (r: number): boolean => !!cur?.rows?.includes(r) && !cur.target;
+  const signStep = steps.findIndex((s) => s.kind === 'sign-changes');
 
   return (
-    <div className="overflow-x-auto">
-      <div ref={wrapRef} className="relative inline-block min-w-full">
+    <div className="min-w-0 overflow-x-auto">
+      <div ref={wrapRef} className="relative inline-block min-w-full rounded-xl border border-slate-200 bg-gradient-to-b from-white to-slate-50/60 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
         <table className="routh-rh" aria-label="Routh array">
           <thead>
             <tr>
-              <th scope="col" className="sr-only">
+              <th scope="col" className="rowh">
                 Row
               </th>
               {Array.from({ length: width }, (_, c) => (
@@ -530,40 +547,42 @@ function RouthTable({ res, mode, step }: { res: RouthResult; mode: Mode; step: n
                   {c === 0 ? 'First column' : `Column ${c + 1}`}
                 </th>
               ))}
-              <th scope="col">Sign</th>
+              <th scope="col" className="signh">
+                Sign
+              </th>
             </tr>
           </thead>
           <tbody>
             {res.array.map((row, r) => {
               const sign = res.firstColumnSigns[r];
-              const signVisible = mode === 'full' || steps.findIndex((s) => s.kind === 'sign-changes') <= step;
+              const signVisible = mode === 'full' || (signStep >= 0 && signStep <= step);
               const prev = res.firstColumnSigns[r - 1];
               const changed = r > 0 && sign !== 0 && prev !== 0 && sign !== prev;
               return (
                 <tr key={r} className={rowHi(r) ? 'hi' : ''}>
                   <th scope="row">
-                    <Tex tex={`s^{${row.power}}`} />
+                    <span className="pw">
+                      <Tex tex={`s^{${row.power}}`} />
+                    </span>
                     {row.origin === 'derivative' && <span className="tag">dA/ds</span>}
                     {row.epsilon && <span className="tag">ε</span>}
                   </th>
                   {Array.from({ length: width }, (_, c) => {
                     const v = display(r, c);
                     return (
-                      <td
-                        key={c}
-                        data-cell={`${r}-${c}`}
-                        className={`${c === 0 ? 'first' : ''} ${isTarget(r, c) ? 'target' : ''} ${isSource(r, c) ? 'source' : ''}`}
-                      >
+                      <td key={c} data-cell={`${r}-${c}`} className={`${c === 0 ? 'first' : ''} ${isTarget(r, c) ? 'target' : ''}`}>
                         {v !== null ? <Tex tex={v} /> : null}
                       </td>
                     );
                   })}
                   <td className="sign">
                     {signVisible && (
-                      <>
-                        <span className={sign > 0 ? 'text-green-800' : sign < 0 ? 'text-red-700' : 'text-slate-500'}>{sign > 0 ? '+' : sign < 0 ? '−' : '0'}</span>
-                        {changed && <span className="ml-1 text-[11px] font-semibold text-red-700">↯ change</span>}
-                      </>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className={`grid h-6 w-6 place-items-center rounded-full text-[13px] ${sign > 0 ? 'bg-green-100 text-green-800' : sign < 0 ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-500'}`}>
+                          {sign > 0 ? '+' : sign < 0 ? '−' : '0'}
+                        </span>
+                        {changed && <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-red-700">sign change</span>}
+                      </span>
                     )}
                   </td>
                 </tr>
@@ -571,36 +590,107 @@ function RouthTable({ res, mode, step }: { res: RouthResult; mode: Mode; step: n
             })}
           </tbody>
         </table>
-        {arrows.length > 0 && (
-          <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-            <defs>
-              <marker id="rh-ah-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0L10 5L0 10z" fill="#1f3b6e" />
-              </marker>
-              <marker id="rh-ah-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0L10 5L0 10z" fill="#1b7a43" />
-              </marker>
-            </defs>
-            {arrows.map((a, i) => (
-              <path
-                key={i}
-                d={a.d}
-                fill="none"
-                stroke={a.pivot ? '#1f3b6e' : '#1b7a43'}
-                strokeWidth={1.8}
-                strokeDasharray={a.pivot ? undefined : '5 3'}
-                markerEnd={`url(#${a.pivot ? 'rh-ah-p' : 'rh-ah-s'})`}
-                className="rh-arrow"
-              />
-            ))}
-          </svg>
-        )}
+        {overlay && <ArrowOverlay o={overlay} />}
       </div>
       <p className="mt-2 text-[12px] text-slate-600">
-        The first column is highlighted: each sign change in it is one root in the right half-plane (§2.5.3).
-        {mode === 'step' && ' Arrows: solid = first-column (pivot) entries, dashed = the other column used.'}
+        Highlighted: the first column — each sign change in it is one root in the right half-plane (§2.5.3).
+        {mode === 'step' && ' Rings mark the entries used; navy = first-column (pivot) entries, green = the other column.'}
       </p>
     </div>
+  );
+}
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+interface Overlay {
+  w: number;
+  h: number;
+  target: Rect;
+  sources: Array<{ r: Rect; pivot: boolean; name: string }>;
+}
+const SUBS = '₀₁₂₃₄₅₆₇₈₉';
+/** "a_{12}" → "a₁₂" */
+const plainName = (tex: string): string => tex.replace(/_\{(\d+)\}/, (_m, d: string) => d.split('').map((x) => SUBS[Number(x)]).join(''));
+
+/** Point on the ellipse inscribed around rect `r` (with padding), in the direction of (px, py). */
+function ellipseEdge(r: Rect, px: number, py: number, pad: number): { x: number; y: number } {
+  const cx = r.x + r.w / 2,
+    cy = r.y + r.h / 2;
+  const rx = r.w / 2 + pad,
+    ry = r.h / 2 + pad;
+  const dx = px - cx,
+    dy = py - cy;
+  const k = 1 / Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) || 1);
+  return { x: cx + dx * k, y: cy + dy * k };
+}
+
+function ArrowOverlay({ o }: { o: Overlay }) {
+  const NAVY = '#1f3b6e',
+    GREEN = '#1b7a43';
+  const t = o.target;
+  const tc = { x: t.x + t.w / 2, y: t.y + t.h / 2 };
+  let sameIdx = 0;
+  return (
+    <svg className="pointer-events-none absolute inset-0 overflow-visible" width={o.w} height={o.h} aria-hidden>
+      <defs>
+        <marker id="rh-head-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10L2.6 5z" fill={NAVY} />
+        </marker>
+        <marker id="rh-head-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10L2.6 5z" fill={GREEN} />
+        </marker>
+        <filter id="rh-glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="3" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      {/* target ring */}
+      <ellipse cx={tc.x} cy={tc.y} rx={t.w / 2 + 5} ry={t.h / 2 + 3} fill="none" stroke={NAVY} strokeWidth={2.6} filter="url(#rh-glow)" className="rh-ring" />
+      {o.sources.map((s, i) => {
+        const c = { x: s.r.x + s.r.w / 2, y: s.r.y + s.r.h / 2 };
+        const col = s.pivot ? NAVY : GREEN;
+        // routing: same column → straight parallel arrows down the left part of the column (clear of the
+        // centred numbers); source to the right → enter the target from its right; source to the left →
+        // elbow (across, then down into the target)
+        const same = Math.abs(c.x - tc.x) < 2;
+        const k = same ? sameIdx++ : 0;
+        let a: { x: number; y: number }, b: { x: number; y: number }, mx: number, my: number;
+        if (same) {
+          const x = t.x + t.w * (0.2 + 0.12 * k);
+          a = { x, y: s.r.y + s.r.h - 3 };
+          b = { x, y: t.y + 1 };
+          mx = x;
+          my = (a.y + b.y) / 2;
+        } else {
+          const ctrl = c.x > tc.x ? { x: t.x + t.w + 18 + 8 * i, y: (c.y + tc.y) / 2 } : { x: tc.x + ([-0.28, 0.28, -0.08, 0.1][i] ?? 0) * t.w, y: c.y };
+          a = ellipseEdge(s.r, ctrl.x, ctrl.y, 4);
+          b = ellipseEdge(t, ctrl.x, ctrl.y, 7);
+          mx = ctrl.x;
+          my = ctrl.y;
+        }
+        const bx = s.r.x + s.r.w - 4,
+          by = s.r.y - 2;
+        return (
+          <g key={i} className="rh-src" style={{ animationDelay: `${i * 90}ms` }}>
+            <ellipse cx={c.x} cy={c.y} rx={s.r.w / 2 + 4} ry={s.r.h / 2 + 2} fill="none" stroke={col} strokeWidth={2} />
+            <path d={`M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}`} fill="none" stroke={col} strokeWidth={1.9} strokeLinecap="round" markerEnd={`url(#${s.pivot ? 'rh-head-n' : 'rh-head-g'})`} className="rh-arrow" />
+            <g transform={`translate(${bx} ${by})`}>
+              <rect x={-4} y={-11} width={s.name.length * 8.5 + 12} height={20} rx={10} fill={col} stroke="#fff" strokeWidth={1.5} />
+              <text x={s.name.length * 4.25 + 2} y={3.5} fontSize={13} fontWeight={700} fill="#fff" textAnchor="middle" fontFamily="Inter, Arial, sans-serif">
+                {s.name}
+              </text>
+            </g>
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
